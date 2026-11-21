@@ -1,0 +1,1 @@
+<?php echo json_encode(["status" => "API Ready", "php_version" => phpversion()]); ?>
