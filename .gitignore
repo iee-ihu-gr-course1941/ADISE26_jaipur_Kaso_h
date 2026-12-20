@@ -1,0 +1,7 @@
+# passwords, not for github
+lib/db_upass.php
+lib/oauth_config.php
+
+.vscode/
+.DS_Store
+Thumbs.db
