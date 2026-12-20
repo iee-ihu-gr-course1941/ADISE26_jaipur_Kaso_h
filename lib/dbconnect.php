@@ -7,6 +7,7 @@
 require_once __DIR__ . '/db_upass.php';
 
 // Pick the connection type based on where the code runs.
+// sto users i mysql einai me socket, topika sto xampp me localhost
 if (gethostname() === 'users.iee.ihu.gr') {
     // On the users server MySQL is reached through a socket file.
     $socket = '/home/student/kasochon/mysql/run/mysql.sock';
