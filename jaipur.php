@@ -9,6 +9,9 @@
 require_once __DIR__ . '/lib/dbconnect.php';
 require_once __DIR__ . '/lib/response.php';
 require_once __DIR__ . '/lib/auth.php';
+require_once __DIR__ . '/lib/setup.php';
+require_once __DIR__ . '/lib/games.php';
+require_once __DIR__ . '/lib/moves.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 $path = isset($_SERVER['PATH_INFO']) ? $_SERVER['PATH_INFO'] : '/';
@@ -26,6 +29,27 @@ switch ($parts[0]) {
             // Handy for checking that a token works.
             $player = current_player($pdo);
             send_json($player);
+        } else {
+            send_error('not found', 404);
+        }
+        break;
+
+    case 'games':
+        // to id tou paixnidiou prepei na einai arithmos
+        if (isset($parts[1]) && !ctype_digit($parts[1])) {
+            send_error('game id must be a number', 400);
+        }
+
+        if ($method == 'GET' && count($parts) == 1) {
+            list_games($pdo);
+        } else if ($method == 'POST' && count($parts) == 1) {
+            create_game($pdo, current_player($pdo));
+        } else if ($method == 'GET' && count($parts) == 2) {
+            show_game($pdo, current_player($pdo), $parts[1]);
+        } else if ($method == 'PUT' && count($parts) == 3 && $parts[2] == 'join') {
+            join_game($pdo, current_player($pdo), $parts[1]);
+        } else if ($method == 'POST' && count($parts) == 3 && $parts[2] == 'move') {
+            make_move($pdo, current_player($pdo), $parts[1], $input);
         } else {
             send_error('not found', 404);
         }

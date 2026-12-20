@@ -2,6 +2,7 @@
 lib/db_upass.php
 lib/oauth_config.php
 test_db.php
+test_setup.php
 
 .vscode/
 .DS_Store
