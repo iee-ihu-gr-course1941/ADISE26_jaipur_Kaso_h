@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/jaipur.php/games/{{game_id}}"
+method: GET
+headers:
+  X-Token: "{{token}}"
+settings: {}
+order: 10000

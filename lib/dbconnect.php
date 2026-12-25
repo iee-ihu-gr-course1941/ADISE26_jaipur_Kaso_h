@@ -35,6 +35,8 @@ try {
     $pdo->exec("SET time_zone = '+00:00'");
 } catch (PDOException $e) {
     // Don't show the real error, it can reveal details about the server.
+    // to pragmatiko lathos paei sto error log, gia na vroume ti ftaiei (p.x. lathos socket sto users)
+    error_log('Database connection failed: ' . $e->getMessage());
     http_response_code(500);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode(['error' => 'Database connection failed']);

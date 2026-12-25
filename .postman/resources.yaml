@@ -1,0 +1,5 @@
+workspace:
+  id: 46652e6e-edd3-4b59-8f85-efca15505e1c
+cloudResources:
+  collections:
+    ../postman/collections/Jaipur: 46585328-4f104d5c-5ee1-467d-a9f1-a4d44980e1ed

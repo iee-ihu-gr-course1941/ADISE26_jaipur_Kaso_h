@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{base_url}}/jaipur.php/players/me"
+method: GET
+headers:
+  X-Token: "{{token}}"
+body:
+  type: text
+  content: '{"username": "kaso_pm"}'
+settings: {}
+order: 3000

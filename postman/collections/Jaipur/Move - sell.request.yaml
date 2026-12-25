@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{base_url}}/jaipur.php/games/{{game_id}}/move"
+method: POST
+headers:
+  X-Token: "{{turn_token}}"
+body:
+  type: json
+  content: '{"action": "sell", "card": "leather", "count": 2}'
+scripts:
+  - type: afterResponse
+    code: "if (pm.response.code === 200 && !pm.response.json().your_turn) {\r
+
+      \    var t1 = pm.collectionVariables.get(\"token\");\r
+
+      \    var t2 = pm.collectionVariables.get(\"token2\");\r
+
+      \    var now = pm.collectionVariables.get(\"turn_token\");\r
+
+      \    pm.collectionVariables.set(\"turn_token\", now === t1 ? t2 : t1);\r
+
+      }"
+    language: text/javascript
+settings: {}
+order: 15000

@@ -1,0 +1,5 @@
+$kind: http-request
+url: "{{base_url}}/jaipur.php/games"
+method: GET
+settings: {}
+order: 11000

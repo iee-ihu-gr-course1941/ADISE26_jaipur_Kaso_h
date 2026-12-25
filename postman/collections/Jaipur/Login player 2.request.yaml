@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{base_url}}/jaipur.php/players"
+method: POST
+body:
+  type: json
+  content: '{"username": "p2_{{$timestamp}}"}'
+scripts:
+  - type: afterResponse
+    code: "if (pm.response.code === 201) {\r
+
+      \    pm.collectionVariables.set(\"token2\", pm.response.json().token);\r
+
+      }"
+    language: text/javascript
+settings: {}
+order: 2000

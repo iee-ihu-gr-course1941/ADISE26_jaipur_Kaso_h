@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{base_url}}/jaipur.php/games"
+method: POST
+headers:
+  X-Token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: "if (pm.response.code === 201) {\r
+
+      \    pm.collectionVariables.set(\"game_id\", pm.response.json().game_id);\r
+
+      }"
+    language: text/javascript
+settings: {}
+order: 6000

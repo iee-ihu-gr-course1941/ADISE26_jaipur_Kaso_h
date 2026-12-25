@@ -1,0 +1,7 @@
+$kind: collection
+variables:
+  base_url: ""
+  token: ""
+  token2: ""
+  game_id: ""
+  turn_token: ""

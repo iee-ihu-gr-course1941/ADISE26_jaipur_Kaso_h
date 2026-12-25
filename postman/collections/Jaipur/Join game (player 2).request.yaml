@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{base_url}}/jaipur.php/games/{{game_id}}/join"
+method: PUT
+headers:
+  X-Token: "{{token2}}"
+scripts:
+  - type: afterResponse
+    code: "if (pm.response.code === 200) {\r
+
+      \    var p2_plays = pm.response.json().your_turn;\r
+
+      \    var t = p2_plays ? pm.collectionVariables.get(\"token2\") : pm.collectionVariables.get(\"token\");\r
+
+      \    pm.collectionVariables.set(\"turn_token\", t);\r
+
+      }"
+    language: text/javascript
+settings: {}
+order: 7000

@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{base_url}}/jaipur.php/players"
+method: GET
+headers:
+  - key: X-Token
+    value: "{{token}}"
+    $type: |-
+      {
+        "type": "",
+        "format": "",
+        "required": false,
+        "deprecated": false,
+        "default": "",
+        "enum": [],
+        "pattern": "",
+        "minLength": "",
+        "maxLength": "",
+        "minItems": "",
+        "maxItems": "",
+        "minimum": "",
+        "maximum": "",
+        "uniqueItems": false
+      }
+settings: {}
+order: 4000

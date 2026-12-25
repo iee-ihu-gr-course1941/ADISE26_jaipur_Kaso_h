@@ -1,0 +1,8 @@
+$kind: http-request
+url: |
+  {{base_url}}/jaipur.php/games/{{game_id}}/join
+method: PUT
+headers:
+  X-Token: "{{token}}"
+settings: {}
+order: 8000
