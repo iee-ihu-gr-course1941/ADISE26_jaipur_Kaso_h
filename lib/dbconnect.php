@@ -29,6 +29,10 @@ $options = [
 
 try {
     $pdo = new PDO($dsn, $DB_USER, $DB_PASS, $options);
+    // xwris gap locks, alliws 2 joins tin idia stigmi kanoun deadlock (ta paixnidia ta kleidwnoume idi me FOR UPDATE)
+    $pdo->exec('SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED');
+    // oles oi wres se UTC, gia na min xalaei to timeout otan allazei i wra (DST)
+    $pdo->exec("SET time_zone = '+00:00'");
 } catch (PDOException $e) {
     // Don't show the real error, it can reveal details about the server.
     http_response_code(500);

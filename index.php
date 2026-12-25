@@ -4,7 +4,8 @@
 // ftiaxnoume to url tou api apo ton server pou trexei, gia na douleuei kai topika kai sto users
 $scheme = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] != 'off') ? 'https' : 'http';
 $folder = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\');
-$api = $scheme . '://' . $_SERVER['HTTP_HOST'] . $folder . '/jaipur.php';
+$host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : $_SERVER['SERVER_NAME'];
+$api = $scheme . '://' . $host . $folder . '/jaipur.php';
 // htmlspecialchars gia na min mporei kapoios na valei html mesa apo to Host header
 $api = htmlspecialchars($api);
 ?>

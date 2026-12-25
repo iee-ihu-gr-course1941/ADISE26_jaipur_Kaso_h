@@ -16,6 +16,17 @@ function check_timeout($pdo, $game_id) {
     $stmt->execute([$game_id, TURN_TIMEOUT]);
 }
 
+// Only one create or join at a time for the same player, so a double click
+// cannot put the player in two games. GET_LOCK is a named lock of mysql, it is
+// released by itself when the connection closes at the end of the request.
+function lock_player($pdo, $player_id) {
+    $stmt = $pdo->prepare('SELECT GET_LOCK(?, 10)');
+    $stmt->execute(['jaipur_player_' . $player_id]);
+    if ($stmt->fetchColumn() != 1) {
+        send_error('server busy, please try again', 503);
+    }
+}
+
 // Returns the game row or stops with 404.
 function find_game($pdo, $game_id) {
     $stmt = $pdo->prepare('SELECT * FROM games WHERE id = ?');
@@ -42,6 +53,8 @@ function in_open_game($pdo, $player_id) {
 }
 
 function create_game($pdo, $player) {
+    lock_player($pdo, $player['id']);
+
     // kathe paiktis mporei na einai se ena mono paixnidi ti fora
     if (in_open_game($pdo, $player['id'])) {
         send_error('you are already in a game', 409);
@@ -71,6 +84,7 @@ function list_games($pdo) {
 }
 
 function join_game($pdo, $player, $game_id) {
+    lock_player($pdo, $player['id']);
     $pdo->beginTransaction();
 
     // FOR UPDATE kleidwnei ti grammi, an 2 paiktes kanoun join tin idia stigmi o deuteros perimenei
@@ -188,7 +202,7 @@ function game_state($pdo, $game_id, $player) {
     if ($game['status'] == 'active') {
         $stmt = $pdo->prepare('SELECT TIMESTAMPDIFF(SECOND, last_action_at, NOW()) FROM games WHERE id = ?');
         $stmt->execute([$game_id]);
-        $state['seconds_left'] = max(0, TURN_TIMEOUT - (int)$stmt->fetchColumn());
+        $state['seconds_left'] = max(0, min(TURN_TIMEOUT, TURN_TIMEOUT - (int)$stmt->fetchColumn()));
     }
 
     // an den mpike pote deuteros paiktis den yparxoun xartia
@@ -250,6 +264,23 @@ function game_state($pdo, $game_id, $player) {
             'opponent_points' => (int)($i_am_p1 ? $row['p2_points'] : $row['p1_points']),
             'you_won'         => ($row['winner_id'] == $me),
             'end_reason'      => $row['end_reason']
+        ];
+    }
+
+    // The opponent's moves since my last move, so I can see what was played.
+    // synithws einai mia, i dyo otan allazei o gyros kai xekinaei autos pou exase
+    $stmt = $pdo->prepare('SELECT COALESCE(MAX(id), 0) FROM moves WHERE game_id = ? AND player_id = ?');
+    $stmt->execute([$game_id, $me]);
+    $my_last_move = $stmt->fetchColumn();
+
+    $stmt = $pdo->prepare('SELECT round_no, action, payload FROM moves WHERE game_id = ? AND player_id = ? AND id > ? ORDER BY id');
+    $stmt->execute([$game_id, $opponent, $my_last_move]);
+    $state['opponent_moves'] = [];
+    foreach ($stmt->fetchAll() as $row) {
+        $state['opponent_moves'][] = [
+            'round'   => (int)$row['round_no'],
+            'action'  => $row['action'],
+            'details' => json_decode($row['payload'], true)
         ];
     }
 

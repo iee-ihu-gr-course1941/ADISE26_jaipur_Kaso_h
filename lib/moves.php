@@ -63,7 +63,8 @@ function make_move($pdo, $player, $game_id, $input) {
         move_error($pdo, 'it is not your turn', 409);
     }
 
-    $action = isset($input['action']) ? $input['action'] : '';
+    // is_string giati sto php to true == 'take' vgainei true
+    $action = (isset($input['action']) && is_string($input['action'])) ? $input['action'] : '';
 
     if ($action == 'take') {
         $payload = do_take($pdo, $game, $me, $input);
@@ -126,6 +127,9 @@ function do_exchange($pdo, $game, $me, $input) {
     if (!is_array($take) || !is_array($give)) {
         move_error($pdo, 'take and give must be lists of cards');
     }
+    // an steilei json object anti gia lista, kratame mono tis times
+    $take = array_values($take);
+    $give = array_values($give);
     if (count($take) < 2) {
         move_error($pdo, 'you must take at least 2 cards');
     }

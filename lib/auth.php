@@ -24,7 +24,15 @@ function login($pdo, $input) {
     $token = bin2hex(random_bytes(16));
 
     $stmt = $pdo->prepare('INSERT INTO players (username, token) VALUES (?, ?)');
-    $stmt->execute([$username, $token]);
+    // an erthoun 2 requests me to idio onoma mazi, to UNIQUE tis vasis stamataei to deutero
+    try {
+        $stmt->execute([$username, $token]);
+    } catch (PDOException $e) {
+        if ($e->getCode() == '23000') {
+            send_error('username already taken', 409);
+        }
+        throw $e;
+    }
     $id = $pdo->lastInsertId();
 
     send_json([
