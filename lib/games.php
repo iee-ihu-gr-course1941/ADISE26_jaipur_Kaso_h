@@ -91,6 +91,43 @@ function show_game($pdo, $player, $game_id) {
     send_json(game_state($pdo, $game_id, $player));
 }
 
+// Resign from a game. In a game that is still waiting this just cancels it.
+function resign_game($pdo, $player, $game_id) {
+    $pdo->beginTransaction();
+
+    $stmt = $pdo->prepare('SELECT * FROM games WHERE id = ? FOR UPDATE');
+    $stmt->execute([$game_id]);
+    $game = $stmt->fetch();
+    $me = $player['id'];
+
+    if (!$game) {
+        $pdo->rollBack();
+        send_error('game not found', 404);
+    }
+    if ($game['player1_id'] != $me && $game['player2_id'] != $me) {
+        $pdo->rollBack();
+        send_error('you are not a player in this game', 403);
+    }
+    if ($game['status'] != 'waiting' && $game['status'] != 'active') {
+        $pdo->rollBack();
+        send_error('game is already over', 409);
+    }
+
+    // an den exei mpei akoma antipalos den kerdizei kaneis
+    if ($game['status'] == 'waiting') {
+        $winner = null;
+    } else {
+        $winner = ($game['player1_id'] == $me) ? $game['player2_id'] : $game['player1_id'];
+    }
+
+    $stmt = $pdo->prepare("UPDATE games SET status = 'aborted', end_reason = 'abandoned', winner_id = ?, last_action_at = NOW() WHERE id = ?");
+    $stmt->execute([$winner, $game_id]);
+
+    $pdo->commit();
+
+    send_json(game_state($pdo, $game_id, $player));
+}
+
 // Builds what one player is allowed to see. The opponent's hand stays hidden.
 function game_state($pdo, $game_id, $player) {
     $game = find_game($pdo, $game_id);
@@ -116,11 +153,12 @@ function game_state($pdo, $game_id, $player) {
         'round'     => (int)$game['round_no'],
         'your_turn' => ($game['status'] == 'active' && $game['current_player_id'] == $me),
         'seals'     => ['you' => (int)$my_seals, 'opponent' => (int)$opp_seals],
-        'winner_id' => ($game['winner_id'] === null) ? null : (int)$game['winner_id']
+        'winner_id' => ($game['winner_id'] === null) ? null : (int)$game['winner_id'],
+        'end_reason' => $game['end_reason']
     ];
 
-    // an perimenoume akoma ton deutero paikti den yparxoun xartia
-    if ($game['status'] == 'waiting') {
+    // an den mpike pote deuteros paiktis den yparxoun xartia
+    if ($game['player2_id'] === null) {
         return $state;
     }
 

@@ -51,6 +51,8 @@ switch ($parts[0]) {
             join_game($pdo, current_player($pdo), $parts[1]);
         } else if ($method == 'POST' && count($parts) == 3 && $parts[2] == 'move') {
             make_move($pdo, current_player($pdo), $parts[1], $input);
+        } else if ($method == 'POST' && count($parts) == 3 && $parts[2] == 'resign') {
+            resign_game($pdo, current_player($pdo), $parts[1]);
         } else {
             send_error('not found', 404);
         }
