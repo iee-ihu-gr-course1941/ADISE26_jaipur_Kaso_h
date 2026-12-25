@@ -1,6 +1,21 @@
 <?php
 // Creating, joining, listing and showing games.
 
+// Seconds a player has to make a move (10 minutes).
+define('TURN_TIMEOUT', 600);
+
+// If the player whose turn it is has not played in time, that player loses.
+// Den yparxei cron, o elegxos ginetai kathe fora pou kapoios anoigei i paizei to paixnidi.
+// O xronos sygkrinetai mesa sti mysql me NOW() gia na min exoume thema me tis zwnes wras.
+function check_timeout($pdo, $game_id) {
+    $stmt = $pdo->prepare("UPDATE games
+                           SET status = 'aborted', end_reason = 'timeout',
+                               winner_id = IF(current_player_id = player1_id, player2_id, player1_id)
+                           WHERE id = ? AND status = 'active'
+                           AND last_action_at < NOW() - INTERVAL ? SECOND");
+    $stmt->execute([$game_id, TURN_TIMEOUT]);
+}
+
 // Returns the game row or stops with 404.
 function find_game($pdo, $game_id) {
     $stmt = $pdo->prepare('SELECT * FROM games WHERE id = ?');
@@ -14,6 +29,13 @@ function find_game($pdo, $game_id) {
 
 // True if the player is already in a waiting or active game.
 function in_open_game($pdo, $player_id) {
+    // prwta kleinoume ta paixnidia tou paikti pou exoun liksei, gia na min kollaei se auta
+    $stmt = $pdo->prepare("SELECT id FROM games WHERE status = 'active' AND (player1_id = ? OR player2_id = ?)");
+    $stmt->execute([$player_id, $player_id]);
+    foreach ($stmt->fetchAll() as $row) {
+        check_timeout($pdo, $row['id']);
+    }
+
     $stmt = $pdo->prepare("SELECT id FROM games WHERE status IN ('waiting', 'active') AND (player1_id = ? OR player2_id = ?)");
     $stmt->execute([$player_id, $player_id]);
     return $stmt->fetch() ? true : false;
@@ -35,14 +57,17 @@ function create_game($pdo, $player) {
 }
 
 // Shows the games that are waiting for a player or being played.
+// Active games where the player to move has run out of time are left out.
 function list_games($pdo) {
-    $sql = "SELECT g.id, g.status, g.round_no, p1.username AS player1, p2.username AS player2, g.created_at
-            FROM games g
-            JOIN players p1 ON p1.id = g.player1_id
-            LEFT JOIN players p2 ON p2.id = g.player2_id
-            WHERE g.status IN ('waiting', 'active')
-            ORDER BY g.id";
-    send_json($pdo->query($sql)->fetchAll());
+    $stmt = $pdo->prepare("SELECT g.id, g.status, g.round_no, p1.username AS player1, p2.username AS player2, g.created_at
+                           FROM games g
+                           JOIN players p1 ON p1.id = g.player1_id
+                           LEFT JOIN players p2 ON p2.id = g.player2_id
+                           WHERE g.status = 'waiting'
+                           OR (g.status = 'active' AND g.last_action_at >= NOW() - INTERVAL ? SECOND)
+                           ORDER BY g.id");
+    $stmt->execute([TURN_TIMEOUT]);
+    send_json($stmt->fetchAll());
 }
 
 function join_game($pdo, $player, $game_id) {
@@ -93,6 +118,7 @@ function show_game($pdo, $player, $game_id) {
 
 // Resign from a game. In a game that is still waiting this just cancels it.
 function resign_game($pdo, $player, $game_id) {
+    check_timeout($pdo, $game_id);
     $pdo->beginTransaction();
 
     $stmt = $pdo->prepare('SELECT * FROM games WHERE id = ? FOR UPDATE');
@@ -130,6 +156,7 @@ function resign_game($pdo, $player, $game_id) {
 
 // Builds what one player is allowed to see. The opponent's hand stays hidden.
 function game_state($pdo, $game_id, $player) {
+    check_timeout($pdo, $game_id);
     $game = find_game($pdo, $game_id);
     $me = $player['id'];
 
@@ -156,6 +183,13 @@ function game_state($pdo, $game_id, $player) {
         'winner_id' => ($game['winner_id'] === null) ? null : (int)$game['winner_id'],
         'end_reason' => $game['end_reason']
     ];
+
+    // posa defterolepta menoun ston paikti pou paizei
+    if ($game['status'] == 'active') {
+        $stmt = $pdo->prepare('SELECT TIMESTAMPDIFF(SECOND, last_action_at, NOW()) FROM games WHERE id = ?');
+        $stmt->execute([$game_id]);
+        $state['seconds_left'] = max(0, TURN_TIMEOUT - (int)$stmt->fetchColumn());
+    }
 
     // an den mpike pote deuteros paiktis den yparxoun xartia
     if ($game['player2_id'] === null) {

@@ -40,6 +40,8 @@ function refill_market($pdo, $game_id, $position) {
 }
 
 function make_move($pdo, $player, $game_id, $input) {
+    // an o paiktis argise para poli to paixnidi teleiwnei edw
+    check_timeout($pdo, $game_id);
     $pdo->beginTransaction();
 
     // kleidwnoume to paixnidi gia na min ginoun 2 kiniseis tautoxrona
