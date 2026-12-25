@@ -58,6 +58,14 @@ switch ($parts[0]) {
         }
         break;
 
+    case 'scoreboard':
+        if ($method == 'GET' && count($parts) == 1) {
+            scoreboard($pdo);
+        } else {
+            send_error('not found', 404);
+        }
+        break;
+
     default:
         send_error('not found', 404);
 }

@@ -256,6 +256,30 @@ function game_state($pdo, $game_id, $player) {
     return $state;
 }
 
+// Wins and losses of every player that has finished at least one game.
+// Metrame mono ta paixnidia me nikiti (kanoniko telos, resign i timeout).
+function scoreboard($pdo) {
+    $sql = "SELECT p.username,
+                   SUM(g.winner_id = p.id) AS wins,
+                   SUM(g.winner_id <> p.id) AS losses
+            FROM players p
+            JOIN games g ON g.player1_id = p.id OR g.player2_id = p.id
+            WHERE g.winner_id IS NOT NULL
+            GROUP BY p.id, p.username
+            ORDER BY wins DESC, losses ASC, p.username";
+
+    $rows = [];
+    foreach ($pdo->query($sql)->fetchAll() as $row) {
+        $rows[] = [
+            'username' => $row['username'],
+            'played'   => (int)$row['wins'] + (int)$row['losses'],
+            'wins'     => (int)$row['wins'],
+            'losses'   => (int)$row['losses']
+        ];
+    }
+    send_json($rows);
+}
+
 // Counts cards in one place. owner_id null is for the deck.
 function count_cards($pdo, $game_id, $location, $owner_id) {
     if ($owner_id === null) {
