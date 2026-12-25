@@ -166,6 +166,21 @@ function game_state($pdo, $game_id, $player) {
     $row = $stmt->fetch();
     $state['opponent_tokens'] = (int)$row['n'];
 
+    // ta apotelesmata twn gyrwn pou exoun teleiwsei
+    $stmt = $pdo->prepare('SELECT round_no, p1_points, p2_points, winner_id, end_reason FROM game_rounds WHERE game_id = ? ORDER BY round_no');
+    $stmt->execute([$game_id]);
+    $state['finished_rounds'] = [];
+    foreach ($stmt->fetchAll() as $row) {
+        $i_am_p1 = ($game['player1_id'] == $me);
+        $state['finished_rounds'][] = [
+            'round'           => (int)$row['round_no'],
+            'your_points'     => (int)($i_am_p1 ? $row['p1_points'] : $row['p2_points']),
+            'opponent_points' => (int)($i_am_p1 ? $row['p2_points'] : $row['p1_points']),
+            'you_won'         => ($row['winner_id'] == $me),
+            'end_reason'      => $row['end_reason']
+        ];
+    }
+
     return $state;
 }
 

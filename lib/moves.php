@@ -84,6 +84,12 @@ function make_move($pdo, $player, $game_id, $input) {
     $stmt = $pdo->prepare('UPDATE games SET current_player_id = ?, last_action_at = NOW() WHERE id = ?');
     $stmt->execute([$opponent, $game_id]);
 
+    // meta apo kathe kinisi elegxoume an teleiwse o gyros
+    $reason = round_end_reason($pdo, $game_id);
+    if ($reason !== null) {
+        end_round($pdo, $game_id, $reason);
+    }
+
     $pdo->commit();
 
     send_json(game_state($pdo, $game_id, $player));

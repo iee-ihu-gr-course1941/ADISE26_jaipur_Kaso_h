@@ -12,6 +12,7 @@ require_once __DIR__ . '/lib/auth.php';
 require_once __DIR__ . '/lib/setup.php';
 require_once __DIR__ . '/lib/games.php';
 require_once __DIR__ . '/lib/moves.php';
+require_once __DIR__ . '/lib/scoring.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 $path = isset($_SERVER['PATH_INFO']) ? $_SERVER['PATH_INFO'] : '/';
