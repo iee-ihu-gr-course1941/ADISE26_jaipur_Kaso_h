@@ -1,0 +1,22 @@
+<?php
+ini_set('display_errors', '0');
+
+require_once __DIR__ . '/lib/response.php';
+set_exception_handler('server_error'); // Oti sfalma den piasame ginetai JSON 500 anti gia PHP error page
+
+require_once __DIR__ . '/lib/dbconnect.php';
+require_once __DIR__ . '/lib/auth.php';
+
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+// To PATH_INFO einai oti akolouthei meta to jaipur.php sto URL (px /players)
+$path = '/' . trim($_SERVER['PATH_INFO'] ?? '/', '/');
+
+if ($method === 'POST' && $path === '/players') {
+    handle_create_player($pdo);
+} elseif ($method === 'GET' && $path === '/') {
+    $pdo->query('SELECT 1');
+    send_json(['status' => 'ok', 'db' => 'connected']);
+} else {
+    send_error('Endpoint not found', 404);
+}
