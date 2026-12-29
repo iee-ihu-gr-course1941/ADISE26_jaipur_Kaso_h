@@ -1,0 +1,7 @@
+$kind: http-request
+description: "Αν το `token1` είναι άδειο, τρέχψ πρώτα το Login player 1. Αν πάρω 409, ο player1 υπάρχει ήδη: Το σβήνω απο το Workbench ή αλλάζω το όνομα."
+url: "{{base}}/games"
+method: POST
+headers:
+  X-Token: "{{token1}}"
+order: 6000
