@@ -6,8 +6,12 @@ set_exception_handler('server_error'); // Oti sfalma den piasame ginetai JSON 50
 
 require_once __DIR__ . '/lib/dbconnect.php';
 require_once __DIR__ . '/lib/auth.php';
+require_once __DIR__ . '/lib/games.php'; // Fernoume tis synartiseis gia ta paixnidia
+
+
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
 
 // To PATH_INFO einai oti akolouthei meta to jaipur.php sto URL (px /players)
 $path = '/' . trim($_SERVER['PATH_INFO'] ?? '/', '/');
@@ -19,6 +23,8 @@ if ($method === 'POST' && $path === '/players') {
     send_json(['status' => 'ok', 'db' => 'connected']);
 } elseif ($method === 'GET' && $path === '/players/me') {
     handle_me($pdo);
+} elseif ($method === 'POST' && $path === '/games') {
+    handle_create_game($pdo); // Dimiourgia neou paixnidiou
 } else {
     send_error('Endpoint not found', 404);
 }
