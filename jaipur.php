@@ -17,6 +17,8 @@ if ($method === 'POST' && $path === '/players') {
 } elseif ($method === 'GET' && $path === '/') {
     $pdo->query('SELECT 1');
     send_json(['status' => 'ok', 'db' => 'connected']);
+} elseif ($method === 'GET' && $path === '/players/me') {
+    handle_me($pdo);
 } else {
     send_error('Endpoint not found', 404);
 }

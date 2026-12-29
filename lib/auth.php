@@ -30,3 +30,32 @@ function handle_create_player(PDO $pdo): void {
         'token'    => $token,
     ], 201);
 }
+
+// Vriskei ton paikti apo to X-Token, alliws 401
+function current_player(PDO $pdo): array {
+    $token = $_SERVER['HTTP_X_TOKEN'] ?? '';
+
+    if (!is_string($token) || !preg_match('/^[0-9a-f]{32}$/', $token)) {
+        send_error('Missing or invalid X-Token header', 401);
+    }
+
+    $stmt = $pdo->prepare('SELECT id, username FROM players WHERE token = ?');
+    $stmt->execute([$token]);
+    $player = $stmt->fetch();
+
+    if (!$player) {
+        send_error('Invalid token', 401);
+    }
+
+    return $player;
+}
+
+// Epistrefei ta stoixeia tou trexontos paikti (GET /players/me)
+function handle_me(PDO $pdo): void {
+    $player = current_player($pdo);
+
+    send_json([
+        'id'       => (int) $player['id'],
+        'username' => $player['username'],
+    ]);
+}
