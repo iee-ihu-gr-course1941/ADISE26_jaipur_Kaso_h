@@ -1,0 +1,5 @@
+$kind: collection
+variables:
+  base: http://localhost/jaipur/jaipur.php
+  token1: ""
+  token2: ""

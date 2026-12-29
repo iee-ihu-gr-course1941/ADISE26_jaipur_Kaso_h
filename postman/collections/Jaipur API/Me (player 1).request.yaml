@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{base}}/players/me"
+method: GET
+headers:
+  X-Token: "{{token1}}"
+order: 4000
