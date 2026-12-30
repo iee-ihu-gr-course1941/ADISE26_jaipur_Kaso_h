@@ -59,3 +59,17 @@ function handle_me(PDO $pdo): void {
         'username' => $player['username'],
     ]);
 }
+
+// Logout (POST /players/logout): akyrwnei to token tou paikti
+function handle_logout_player(PDO $pdo): void {
+    $player = current_player($pdo); // Xwris swsto token epistrefei 401 kai stamataei
+
+    // Neo mistiko token (confidential!!!), opote to palio stamataei na douleyei
+    $new_token = bin2hex(random_bytes(16));
+
+    // H seira sta execute() metraei: ta ? gemizoun apo aristera pros ta deksia (prwta token, meta id)
+    $stmt = $pdo->prepare('UPDATE players SET token = ? WHERE id = ?');
+    $stmt->execute([$new_token, (int) $player['id']]);
+
+    send_json(['message' => 'Logged out']);
+}

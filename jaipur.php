@@ -23,6 +23,8 @@ if ($method === 'POST' && $path === '/players') {
     send_json(['status' => 'ok', 'db' => 'connected']);
 } elseif ($method === 'GET' && $path === '/players/me') {
     handle_me($pdo);
+}elseif ($method === 'POST' && $path === '/players/logout') {
+    handle_logout_player($pdo); // Akyrwsi token tou paikti (logout)
 } elseif ($method === 'POST' && $path === '/games') {
     handle_create_game($pdo); // Dimiourgia neou paixnidiou
 } elseif ($method === 'GET' && $path === '/games') {

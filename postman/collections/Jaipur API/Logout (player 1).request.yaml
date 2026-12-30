@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{base}}/players/logout"
+method: POST
+headers:
+  X-Token: "{{token1}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 200', () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 8000

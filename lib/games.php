@@ -37,7 +37,6 @@ function handle_create_game(PDO $pdo): void {
 }
 
 
-
 // Lista me ta paixnidia pou perimenoun 2o paikti (GET /games), xwris token
 function handle_list_waiting_games(PDO $pdo): void {
     // JOIN gia na paroume to username tou player1

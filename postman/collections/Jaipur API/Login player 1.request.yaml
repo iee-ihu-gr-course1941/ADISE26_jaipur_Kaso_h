@@ -3,7 +3,7 @@ url: "{{base}}/players"
 method: POST
 body:
   type: json
-  content: '{"username": "player1"}'
+  content: '{"username": "player1_{{$timestamp}}"}'
 scripts:
   - type: afterResponse
     code: |-
