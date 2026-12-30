@@ -35,3 +35,23 @@ function handle_create_game(PDO $pdo): void {
         'player1' => $player['username'],
     ], 201);
 }
+
+
+
+// Lista me ta paixnidia pou perimenoun 2o paikti (GET /games), xwris token
+function handle_list_waiting_games(PDO $pdo): void {
+    // JOIN gia na paroume to username tou player1
+    $stmt = $pdo->query("
+        SELECT g.id AS game_id, g.created_at, p.username AS player1
+        FROM games g
+        JOIN players p ON p.id = g.player1_id
+        WHERE g.status = 'waiting'
+        ORDER BY g.created_at ASC
+    ");
+
+    // An den yparxei kanena paixnidi, to fetchAll() epistrefei [] kai oxi false
+    $waiting_games = $stmt->fetchAll();
+
+    // Tyleigoume tin lista se 'games' gia na mporoume na prosthesoume kleidia argotera xwris na xalasoun oi clients
+    send_json(['games' => $waiting_games]);
+}

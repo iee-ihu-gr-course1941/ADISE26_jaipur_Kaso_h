@@ -25,6 +25,8 @@ if ($method === 'POST' && $path === '/players') {
     handle_me($pdo);
 } elseif ($method === 'POST' && $path === '/games') {
     handle_create_game($pdo); // Dimiourgia neou paixnidiou
+} elseif ($method === 'GET' && $path === '/games') {
+    handle_list_waiting_games($pdo); // Lista paixnidiwn pou perimenoun 2o paikti
 } else {
     send_error('Endpoint not found', 404);
 }
